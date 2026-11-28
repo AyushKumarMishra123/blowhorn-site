@@ -26,7 +26,7 @@
   {{- with .GetTerms "tags" }}
   <div class="tag-chips-row" role="group" aria-label="Tags">
     <ul class="tag-chips">
-      {{ range . }}<li><a class="tag-chip" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+      {{ range . }}<li><a class="tag-chip" href="{{ .RelPermalink }}">{{ partial "tag-label.html" .Data.Term }}</a></li>{{ end }}
     </ul>
   </div>
   {{- end }}

@@ -41,7 +41,7 @@
             <ul class="tag-chips">
               {{- range sort . }}
               {{- with $.Site.GetPage (printf "/tags/%s" .) }}
-              <li><button type="button" class="tag-chip" data-tag-chip="{{ .Data.Term }}" aria-pressed="false">{{ .Title }}</button></li>
+              <li><button type="button" class="tag-chip" data-tag-chip="{{ .Data.Term }}" aria-pressed="false">{{ partial "tag-label.html" .Data.Term }}</button></li>
               {{- end }}
               {{- end }}
             </ul>

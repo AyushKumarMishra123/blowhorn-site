@@ -43,7 +43,7 @@
     <p>{{ .Description }}</p>
     {{- with .GetTerms "tags" }}
     <ul class="video-card-tags">
-      {{- range . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end -}}
+      {{- range . }}<li><a href="{{ .RelPermalink }}">{{ partial "tag-label.html" .Data.Term }}</a></li>{{ end -}}
     </ul>
     {{- end }}
   </div>

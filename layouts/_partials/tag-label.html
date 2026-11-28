@@ -1,0 +1,6 @@
+{{- /* A tag's label for chips and cards, from its slug: "desktop-app" reads
+  "Desktop app". The term pages and feeds keep their own titles. */ -}}
+{{- $slug := . | default "" -}}
+{{- $label := humanize $slug -}}
+{{- if eq $slug "in-product-intelligence" }}{{ $label = "Product intelligence" }}{{ end -}}
+{{- return $label -}}

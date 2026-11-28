@@ -15,7 +15,7 @@
       <div class="tag-chips-row" role="group" aria-label="Filter by tag">
         <ul class="tag-chips">
           {{- range sort ($tags | uniq) }}
-          {{- with $.Site.GetPage (printf "/tags/%s" .) }}<li><button type="button" class="tag-chip" data-tag-chip="{{ .Data.Term }}" aria-pressed="false">{{ .LinkTitle }}</button></li>{{ end }}
+          {{- with $.Site.GetPage (printf "/tags/%s" .) }}<li><button type="button" class="tag-chip" data-tag-chip="{{ .Data.Term }}" aria-pressed="false">{{ partial "tag-label.html" .Data.Term }}</button></li>{{ end }}
           {{- end }}
         </ul>
       </div>
