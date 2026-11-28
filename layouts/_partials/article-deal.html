@@ -1,0 +1,19 @@
+{{- /* Variants for a stack of article cards, picked by content (DESIGN.md,
+  "Cards"): hands-on agent guides dispatch, field reports stamp, tips field
+  and other articles plain. A card whose pick matches the card above takes
+  the next one that does not. Context: dict "pages". */ -}}
+{{- $deal := slice -}}
+{{- $prev := "" -}}
+{{- range $i, $p := .pages -}}
+  {{- $tags := $p.Params.tags | default slice -}}
+  {{- $first := "card-plain" -}}
+  {{- if and (in $tags "agents") (eq $p.Params.column "boot-camp") }}{{ $first = "card-dispatch" }}
+  {{- else if eq $p.Params.column "from-the-field" }}{{ $first = "card-stamp" }}
+  {{- else if in $tags "tips" }}{{ $first = "card-field" }}
+  {{- end -}}
+  {{- $pick := "" -}}
+  {{- range slice $first "card-plain" "card-field" "card-stamp" }}{{ if and (not $pick) (ne . $prev) }}{{ $pick = . }}{{ end }}{{ end -}}
+  {{- $deal = $deal | append $pick -}}
+  {{- $prev = $pick -}}
+{{- end -}}
+{{- return $deal -}}
