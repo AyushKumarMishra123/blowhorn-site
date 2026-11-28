@@ -30,9 +30,12 @@
     </div>
 
     {{- $paginator := .Paginate (.Pages.ByDate.Reverse) 9 }}
-    {{- $deal := partial "card-deal.html" (dict "n" (len $paginator.Pages) "grid" "stack" "deal" (partial "article-deal.html" (dict "pages" $paginator.Pages))) }}
-    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="{{ delimit $deal " " }}">
-      {{- range $i, $v := $paginator.Pages }}{{ partial "article-card.html" (dict "page" $v "i" $i "deal" $deal) }}{{ end }}
+    {{- $lead := eq $paginator.PageNumber 1 }}
+    {{- $deal := partial "card-deal.html" (dict "n" (len $paginator.Pages) "grid" "stack" "deal" (partial "article-deal.html" (dict "pages" $paginator.Pages "featured" $lead))) }}
+    {{- /* A filter re-deals only the regular cards, so paper stays on the lead. */}}
+    {{- $refill := cond $lead (after 1 $deal) $deal }}
+    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="{{ delimit $refill " " }}">
+      {{- range $i, $v := $paginator.Pages }}{{ partial "article-card.html" (dict "page" $v "i" $i "deal" $deal "featured" (and $lead (eq $i 0))) }}{{ end }}
     </div>
 
     {{- if gt $paginator.TotalPages 1 }}

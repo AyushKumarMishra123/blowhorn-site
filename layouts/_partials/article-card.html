@@ -1,24 +1,30 @@
 {{- /* One article (or tip) in a collection list. data-* attributes feed
        the client-side search and tag filter in resources.js. A tip with a
        film shows its poster beside the text, linked to the tip. */ -}}
-{{- /* Context: dict "page" (the article), "i" (its index in the list) and "deal"
+{{- /* Context: dict "page" (the article), "i" (its index in the list), "deal"
   (the list's variants from card-deal.html, one per card, also printed on a
-  filtered list as data-card-deal so a filter can hand them out again). */ -}}
+  filtered list as data-card-deal so a filter can hand them out again) and
+  optional "featured" (true draws this card as the list's lead). */ -}}
 {{- $variant := index .deal .i }}
+{{- $featured := .featured | default false }}
 {{- with .page }}
 {{- $tags := .Params.tags | default slice }}
 {{- $column := .Params.column | default "" }}
 {{- $columnLabel := partial "column-label.html" $column }}
 {{- $video := .Params.video | default dict }}
-<article class="article-card {{ $variant }}{{ with $video.poster }} has-poster{{ end }}" data-card data-tags="{{ delimit $tags " " }}{{ with $column }} column:{{ . }}{{ end }}" data-column="{{ $column }}" data-search="{{ lower (printf "%s %s %s %s" .Title .Params.summary (delimit $tags " ") $columnLabel) }}">
+<article class="article-card {{ $variant }}{{ if $featured }} is-featured{{ end }}{{ with $video.poster }} has-poster{{ end }}" data-card data-tags="{{ delimit $tags " " }}{{ with $column }} column:{{ . }}{{ end }}" data-column="{{ $column }}" data-search="{{ lower (printf "%s %s %s %s" .Title .Params.summary (delimit $tags " ") $columnLabel) }}">
   {{- with $video.poster }}
   <a class="article-card-poster" href="{{ $.page.RelPermalink }}" tabindex="-1" aria-hidden="true">
-    <img src="{{ . | relURL }}" alt="" width="1280" height="720" loading="lazy">
+    <img src="{{ . | relURL }}" alt="" width="1280" height="720"{{ if not $featured }} loading="lazy"{{ end }}>
     {{- with $video.duration }}<span class="article-card-duration"><span class="article-card-play">&#9654;</span> {{ . }}</span>{{ end }}
   </a>
   {{- end }}
   <div class="article-card-body">
     <p class="article-card-kicker">
+      {{- if $featured }}
+      <span class="article-card-latest">Latest</span>
+      <span aria-hidden="true">·</span>
+      {{- end }}
       {{ if in $tags "tips" }}Tip{{ else }}Article{{ end }}
       {{- with $columnLabel }}
       <span aria-hidden="true">·</span>
