@@ -249,7 +249,8 @@ a.tag-chip {
   outline-offset: -2px;
 }
 
-.video-card-duration {
+.video-card-duration,
+.article-card-duration {
   position: absolute;
   right: 10px;
   bottom: 10px;
@@ -444,12 +445,17 @@ a.tag-chip {
   outline-offset: 2px;
 }
 
-/* Articles: text-forward cards in a single readable column. */
+/* Articles: cards in a single readable column. A tip's poster sits beside
+   its text from 640px and above it on a phone. */
 .articles-list { display: grid; gap: 16px; margin-top: 24px; }
 .article-card {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  align-items: start;
   border-radius: var(--radius-lg);
   padding: 20px 22px;
 }
+.article-card-body { min-width: 0; }
 .article-card-kicker {
   margin: 0 0 6px;
   font-size: 0.78rem;
@@ -460,8 +466,26 @@ a.tag-chip {
 .article-card-title { margin: 0 0 6px; font-size: 1.25rem; line-height: 1.4; }
 .article-card-title a { color: var(--ink); text-decoration: none; }
 .article-card-title a:hover { color: var(--link); text-decoration: underline; }
-.article-card-summary { margin: 0; color: var(--ink-muted); }
-.article-card-video { margin: 8px 0 0; color: var(--ink-muted); font-size: 0.9rem; }
+.article-card-summary { margin: 0; max-width: var(--text-measure); color: var(--ink-muted); }
+.article-card-meta { margin: var(--space-2) 0 var(--space-3); color: var(--ink-muted); font-size: 0.9rem; }
+.article-card-poster {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-tint);
+}
+.article-card-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.article-card-play { font-size: 0.7em; }
+@media (min-width: 640px) {
+  .article-card.has-poster { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
+}
 .article-video { margin: 20px 0 24px; }
 .article-video video { width: 100%; height: auto; display: block; }
 
