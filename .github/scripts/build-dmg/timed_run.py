@@ -213,12 +213,26 @@ def stamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# The onboarding walk's public-safe marker: step id and category only.
+_ONBOARDING_WALK_FAIL = re.compile(r"^onboarding-walk step ([a-z0-9-]+) failed: ([a-z0-9-]+)$")
+_ONBOARDING_WALK_FAILED_GATE = re.compile(r"^verify-mac-dmg: the onboarding walk failed")
+
+
 def verify_public_line(line: str) -> str | None:
     """The public form of a DMG-verify gate or a sanitized tool reason, or None.
 
     Passed and failed gates are named from a fixed allowlist. The product's
     full sentence, a path, a team id and raw tool output never appear.
     """
+    stripped = line.strip()
+    match = _ONBOARDING_WALK_FAIL.fullmatch(stripped)
+    if match:
+        return (
+            f"verify: gate onboarding-walk failed (exit 1): "
+            f"step {match.group(1)}: {match.group(2)}"
+        )
+    if _ONBOARDING_WALK_FAILED_GATE.match(stripped):
+        return "verify: gate onboarding-walk failed (exit 1)"
     for pattern, name in VERIFY_OK_GATES:
         if pattern.match(line):
             return f"verify: gate {name} passed (exit 0)"
