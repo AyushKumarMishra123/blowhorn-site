@@ -15,7 +15,7 @@
       <div class="tag-chips-row" role="group" aria-label="Filter by tag">
         <ul class="tag-chips">
           {{- range sort ($tags | uniq) }}
-          {{- with $.Site.GetPage (printf "/tags/%s" .) }}<li><button type="button" class="tag-chip" data-tag-chip="{{ .Data.Term }}" aria-pressed="false">{{ .LinkTitle }}</button></li>{{ end }}
+          {{- with $.Site.GetPage (printf "/tags/%s" .) }}<li><button type="button" class="tag-chip" data-tag-chip="{{ .Data.Term }}" aria-pressed="false">{{ partial "tag-label.html" .Data.Term }}</button></li>{{ end }}
           {{- end }}
         </ul>
       </div>
@@ -30,9 +30,12 @@
     </div>
 
     {{- $paginator := .Paginate (.Pages.ByDate.Reverse) 9 }}
-    {{- $deal := partial "card-deal.html" (dict "n" (len $paginator.Pages) "grid" "stack" "variants" (slice "card-field" "card-plain")) }}
-    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="{{ delimit $deal " " }}">
-      {{- range $i, $v := $paginator.Pages }}{{ partial "article-card.html" (dict "page" $v "i" $i "deal" $deal) }}{{ end }}
+    {{- $lead := eq $paginator.PageNumber 1 }}
+    {{- $deal := partial "card-deal.html" (dict "n" (len $paginator.Pages) "grid" "stack" "deal" (partial "article-deal.html" (dict "pages" $paginator.Pages "featured" $lead))) }}
+    {{- /* A filter re-deals only the regular cards, so paper stays on the lead. */}}
+    {{- $refill := cond $lead (after 1 $deal) $deal }}
+    <div class="articles-list" data-collection-grid data-collection-noun="articles" data-card-deal="{{ delimit $refill " " }}">
+      {{- range $i, $v := $paginator.Pages }}{{ partial "article-card.html" (dict "page" $v "i" $i "deal" $deal "featured" (and $lead (eq $i 0))) }}{{ end }}
     </div>
 
     {{- if gt $paginator.TotalPages 1 }}
