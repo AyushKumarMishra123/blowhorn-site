@@ -497,6 +497,9 @@ class PublicLogAuditTest(unittest.TestCase):
             "  ok  Gatekeeper accepts the notarized app and the Developer ID signed DMG; DMG stapled": "verify: gate gatekeeper-and-staple passed (exit 0)",
             "  ok  packaged smoke: the app launched from the DMG, the bridge came up and the service registration answered": "verify: gate packaged-smoke passed (exit 0)",
             "  ok  onboarding: the app from the DMG walks create account through a dry run": "verify: gate onboarding-walk passed (exit 0)",
+            "onboarding-walk step chrome-profile failed: launch": "verify: gate onboarding-walk failed (exit 1): step chrome-profile: launch",
+            "onboarding-walk step boot failed: timeout": "verify: gate onboarding-walk failed (exit 1): step boot: timeout",
+            "verify-mac-dmg: the onboarding walk failed (the lines above say where)": "verify: gate onboarding-walk failed (exit 1)",
             "  ok  quiet: nothing either launch started took the focus": "verify: gate quiet-windows passed (exit 0)",
             "  ok  a newly added gate the allowlist does not name yet": "verify: gate passed (exit 0)",
             "Gatekeeper does not accept the app as Notarized Developer ID": "verify: gate spctl-app failed (exit 1): Gatekeeper does not accept the app as Notarized Developer ID",
@@ -520,6 +523,11 @@ class PublicLogAuditTest(unittest.TestCase):
                 self.assertNotIn("2.19.0", public)
                 self.assertNotIn("raw tool output", public)
         # A path-only rejected line must not leak the path; a source= line on its own is enough.
+        # The walk's private error (screen text, a path) is never a public line.
+        self.assertIsNone(timed_run.progress_line(
+            "[onboarding-e2e] step sign-in failed: the local Cloud did not record the account (screen: You're in Blowhorn's army now, recruit) /private/tmp/x"
+        ))
+        self.assertIsNone(timed_run.progress_line("onboarding-walk step chrome-profile failed: launch /private/tmp/x"))
         self.assertIsNone(timed_run.progress_line("/private/tmp/Blowhorn.dmg: rejected"))
         self.assertEqual(
             timed_run.progress_line("/private/tmp/Blowhorn.dmg: rejected source=Unnotarized Developer ID"),
